@@ -1221,9 +1221,41 @@ function toggleShare() {
   }
   if (sharing) stopShare(false); else startShare();
 }
-function startShare() {
+// Build cs: „Wenn man eine Fahrt startet, kann man prüfen ob Traccar client installiert ist? Und wenn
+// ja, darauf hinweisen die App zu starten?" – Installiert kann die Webseite nicht sehen; aber ob je
+// ein Traccar-Punkt von diesem Nutzer kam (TRACKER_SEEN_TXT). Dann vor dem Browser-Start einmal
+// rückfragen: Traccar öffnen (Android-Intent; iOS nur Hinweis) oder trotzdem im Browser. Die Wahl
+// wird je Tour gemerkt. Wer Traccar nie benutzt hat, merkt nichts.
+const TRACCAR_ASK_KEY = 'djo_traccar_ask_' + TOUR_ID;
+function traccarRueckfrageNoetig(force) {
+  if (force) return false;
+  if (!TRACKER_SEEN_TXT || trackerAktiv()) return false;
+  try { if (sessionStorage.getItem(TRACCAR_ASK_KEY) === 'browser') return false; } catch (e) {}
+  return true;
+}
+function traccarOeffnen() {
+  try { sessionStorage.setItem(TRACCAR_ASK_KEY, 'traccar'); } catch (e) {}
+  const ua = navigator.userAgent;
+  if (/Android/.test(ua)) {
+    // Intent öffnet die App, wenn installiert; sonst Play Store. Kommt man zurück, übernimmt der Tracker
+    // beim ersten Punkt (Vorfahrt) – hier ist nichts weiter zu tun.
+    location.href = 'intent://#Intent;package=org.traccar.client;scheme=traccar;S.browser_fallback_url='
+                  + encodeURIComponent('https://play.google.com/store/apps/details?id=org.traccar.client') + ';end';
+  }
+  setStatus('📡 In der Traccar-App den Dienststatus einschalten – sobald der erste Punkt kommt, springt der Knopf hier '
+          + 'von allein auf „Tracker-App“. '
+          + (/iPhone|iPad/.test(ua) ? 'iPhone: App über den Home-Bildschirm öffnen. ' : '')
+          + '<a href="#" onclick="startShare(true); return false;">Doch im Browser starten</a>', 'sharing', true);
+}
+function startShare(force) {
   if (!CAN_SHARE) return;
   if (trackerAktiv()) { refreshTrackerUi(); return; }           // Build ci: Tracker hat Vorfahrt
+  if (traccarRueckfrageNoetig(force)) {
+    setStatus('📡 Du hast Traccar eingerichtet – mit der App läuft die Aufzeichnung auch bei Display aus. '
+            + '<a href="#" class="fw-semibold" onclick="traccarOeffnen(); return false;">Traccar öffnen</a> · '
+            + '<a href="#" onclick="try{sessionStorage.setItem(TRACCAR_ASK_KEY,\'browser\')}catch(e){}; startShare(true); return false;">Trotzdem im Browser starten</a>', 'warning', true);
+    return;
+  }
   if (!navigator.geolocation) { setStatus('Dieses Gerät oder dieser Browser kann keinen Standort ermitteln.', 'danger'); return; }
   sharing = true; lastSent = 0; sentCount = 0;
   setLiveGuard();                          // Build 11-06w: liest selbst – Fahrt läuft → Karte sofort verschiebbar

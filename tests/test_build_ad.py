@@ -913,7 +913,7 @@ class FahrtStartFunktioniertTest(unittest.TestCase):
         # Build ci: toggleShare prüft zuerst den Tracker-Modus, dann wie bisher
         self.assertIn('if (sharing) stopShare(false); else startShare();', live)
         # startShare setzt den Zustand und tauscht die Beschriftung
-        block = live.split('function startShare()', 1)[1].split('function ensureWatch', 1)[0]
+        block = live.split('function startShare(force)', 1)[1].split('function ensureWatch', 1)[0]
         self.assertIn('sharing = true;', block)
         self.assertIn('updateShareBtn();', block)
         self.assertIn('ensureWatch();', block)

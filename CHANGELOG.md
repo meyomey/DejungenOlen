@@ -13,6 +13,21 @@
 > Falls nach der ersten bv-Fahrt gewünscht: Anker beim Anfahren 25 → 10 m, und Stand-Punkte nur
 > bei ≥ 5 m echter Bewegung. Beides klein und voneinander unabhängig.
 
+## 1.5.0 – 2026-11-13 (Build cs) – Rückfrage „Traccar öffnen?" vor dem Browser-Start
+- **Frage:** „Wenn man eine Fahrt startet, kann man prüfen ob Traccar client installiert ist? Und wenn
+  ja, darauf hinweisen die App zu starten?" – Installiert kann eine Webseite nicht sehen; aber ob je ein
+  Traccar-Punkt des Nutzers kam (`tracker_seen_at`, Build cm) – das ist das bessere Signal.
+- **Neu (nur Live-Karte, `startShare(force)`):** Wer Traccar eingerichtet hat und „▶ Fahrt starten"
+  drückt (auch Direktstart `?share=1`), bekommt statt des stummen Starts: „📡 Du hast Traccar
+  eingerichtet – mit der App läuft die Aufzeichnung auch bei Display aus. **Traccar öffnen** ·
+  **Trotzdem im Browser starten**". „Traccar öffnen" = Android-Intent auf `org.traccar.client`
+  (Fallback Play Store), iPhone nur Hinweis; danach übernimmt der Tracker beim ersten Punkt (Vorfahrt).
+  „Trotzdem im Browser" wird je Tour gemerkt (`sessionStorage`). Läuft der Tracker schon oder wurde
+  Traccar nie benutzt: unverändert.
+- Tests `tests/test_build_cs.py` (3; Node-Harness gegen den echten Template-Code), `test_build_ad`
+  an die neue Signatur angepasst. Suite **762 grün** (Datumstest `test_build_bz` schlägt nur in der
+  Sandbox an, deren Uhr auf Dezember steht).
+
 ## 1.5.0 – 2026-11-13 (Build cr) – Push: „Testnachricht für Desktop funktioniert, aber Handy nicht?"
 - **Ursache (Erklärung):** Web-Push ist **je Gerät/Browser** – jedes Handy meldet sich einzeln an. Die
   Testnachricht ging an alle angemeldeten Geräte und meldete „ok", sobald **eines** erreicht wurde; das
