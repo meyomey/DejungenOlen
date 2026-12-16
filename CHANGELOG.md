@@ -13,6 +13,15 @@
 > Falls nach der ersten bv-Fahrt gewünscht: Anker beim Anfahren 25 → 10 m, und Stand-Punkte nur
 > bei ≥ 5 m echter Bewegung. Beides klein und voneinander unabhängig.
 
+## 1.6.1 – 2026-11-13 (Build cv) – Einfache Oberfläche, Schritt 2 (Live-Karte)
+
+- Nur CSS über `html.ui-einfach` in `touren/live.html` – ein Code, keine Rechte-Unterschiede.
+- Sichtbar bleiben: **▶ Fahrt starten / ⏹ Fahrt beenden**, **📷 Foto**, auf der Karte **Folgen** und **Vollbild** (44 px statt 35 px).
+- Ausgeblendet: Pause-Knopf (Auto-Pause läuft weiter), „Alle einpassen", „Bildschirm an", Stromspar, der GPX-Download in der
+  „Aufzeichnung sichern"-Abfrage (bleibt: „✓ Als Track übernehmen" / „Später"), die ⓘ-Erklärungen und der lange Hinweistext hinter ℹ️
+  (Datum/Treffpunkt bleiben).
+- Tests `tests/test_build_cv.py` (4). Suite **778 grün**.
+
 ## 1.6.0 – 2026-11-13 (Build cu) – Einfache Oberfläche, Schritt 1 (Schalter, Menü, Startseite)
 
 - **Warum:** „Für einige User ist die Oberfläche und Bedienung zu kompliziert" – eine einfache und eine Experten-Ansicht.

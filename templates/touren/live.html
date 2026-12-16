@@ -405,6 +405,15 @@
        Höhe = Leiste (≈ 200 px) + Bottom-Nav (58 px). */
     html body { padding-bottom: calc(106px + env(safe-area-inset-bottom)); }
   }
+
+  /* Build cv: Einfache Ansicht – nur Sichtbarkeit, keine Rechte. Auf der Karte bleiben
+     „Folgen“ und „Vollbild“, unten „Fahrt starten/beenden“ und „Foto“. Weg: Alle-einpassen,
+     Bildschirm-an, Stromspar, Pause (Auto-Pause läuft weiter), GPX-Download, Kleingedrucktes. */
+  html.ui-einfach #btn-all, html.ui-einfach #btn-wake, html.ui-einfach #btn-saver,
+  html.ui-einfach #btn-pause,
+  html.ui-einfach #rec-hint a[href*="/aufzeichnung"], html.ui-einfach #rec-hint-fs a[href*="/aufzeichnung"],
+  html.ui-einfach .rec-info-btn, html.ui-einfach .live-info-grid { display: none !important; }
+  html.ui-einfach #live-tools .lt-btn { width: 44px; height: 44px; }
 </style>
 {% endblock %}
 
