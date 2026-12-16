@@ -1,10 +1,10 @@
-# Übergabe – Stand Build `cv`
+# Übergabe – Stand Build `cw`
 
 > **Zweck:** Diese Datei ist der Einstieg für einen frischen Chat. Sie beschreibt, wie in
 > diesem Projekt gearbeitet wird, was zuletzt passiert ist und was als Nächstes ansteht.
 > **Bei jedem neuen Build aktuell halten** (Abschnitt 3 und 6).
 >
-> Stand: 2026-11-12, Build `2026-11-13 cv`, Branch `arena/cf89d938-dejungenolen` (Fortsetzung von `arena/9599fe55-dejungenolen`),
+> Stand: 2026-11-12, Build `2026-11-13 cw`, Branch `arena/cf89d938-dejungenolen` (Fortsetzung von `arena/9599fe55-dejungenolen`),
 > HEAD siehe `git log -1`, Arbeitsbaum sauber.
 
 ---
@@ -50,7 +50,7 @@ dann, dass hinter dem Symptom zwei Ursachen stecken (so war es bei Build `ca`).
 ```bash
 cd /home/user/DejungenOlen
 .venv/bin/python -m unittest discover -s tests -q      # volle Suite, ~115 s
-.venv/bin/python -m unittest tests.test_build_cv -q    # nur ein Build
+.venv/bin/python -m unittest tests.test_build_cw -q    # nur ein Build
 .venv/bin/python -m pyflakes app.py tests/             # Lint
 ```
 
@@ -81,9 +81,14 @@ schnellste Weg, Bilder zu prüfen** – siehe Rezept in Abschnitt 5.
 
 ---
 
-## 3. Stand jetzt: Build `2026-11-13 cv` (fertig, ausgeliefert)
+## 3. Stand jetzt: Build `2026-11-13 cw` (fertig, ausgeliefert)
 
-### 3.0 Build `cv` – Einfache Oberfläche, Schritt 2: Live-Karte ✅
+### 3.0 Build `cw` – Einfache Oberfläche, Schritt 3: Tourseite ✅
+> Mechanismus: Klasse `ue-weg` (oder `data-ue="weg"`) + Regel in `base.html` (`html.ui-einfach .ue-weg {display:none}`).
+In `touren/detail.html` markiert: Vorlesen, Karten-Ebenen-Knöpfe, GPX-Upload/-Download, Liste drucken, Fahrgemeinschaft,
+Wetter-Verlauf, place-on-track, Videos. **Offen:** Schritt 4 Profil (`profil_edit.html`) – gleiche Technik.
+
+### 3.0o Build `cv` – Einfache Oberfläche, Schritt 2: Live-Karte ✅
 > Nur CSS (`html.ui-einfach …` am Ende des `<style>`-Blocks in `touren/live.html`): Pause, Alle, Bildschirm-an,
 Stromspar, GPX-Download, ⓘ-Texte und `.live-info-grid` weg; Folgen/Vollbild 44 px. **Offen:** Schritt 3 Tourseite
 (`touren/detail.html`), Schritt 4 Profil (`profil_edit.html`).
@@ -219,8 +224,8 @@ Einkehr)“. Streckenfunde nur noch auf der Tour-Seite (Build u).
 | | |
 |---|---|
 | `APP_VERSION` | `1.5.0` |
-| `APP_BUILD` | `2026-11-13 cv` (app.py Z. 93) |
-| Tests | `tests/test_build_cv.py` **4**, volle Suite **778 grün** (~140 s) |
+| `APP_BUILD` | `2026-11-13 cw` (app.py Z. 93) |
+| Tests | `tests/test_build_cw.py` **4**, volle Suite **782 grün** (~140 s) |
 | Pakete | `deploy/deploy_v1.5.0_2026-11-13ct_aenderungen.zip` · `…_komplett.zip` |
 | Geprüft | Simulation vorher/nachher (Node, echter Template-Code), ZIP entpackt + Tests darin |
 
@@ -319,7 +324,7 @@ Wenn eine neue Meldung kommt:
 1. Wörtlich zitieren, Akzeptanz im Code prüfen.
 2. Nachstellen (Skript, das den Fehler zeigt).
 3. Beheben, Gegenprobe, Tests, CHANGELOG.
-4. Buchstabe hochzählen: nach `cv` kommt `cw`, `cx`, … (immer Kleinbuchstaben, `z` → `aa`).
+4. Buchstabe hochzählen: nach `cw` kommt `cx`, `cy`, … (immer Kleinbuchstaben, `z` → `aa`).
 5. `APP_BUILD` auf das **heutige** Datum + neuen Buchstaben setzen.
 6. Deploy-Pakete, Probe, Commit, Push.
 7. **Diese Datei aktualisieren** (Abschnitt 3, 4 und 6).

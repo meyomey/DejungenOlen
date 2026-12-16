@@ -130,7 +130,7 @@
       </span>
     </span>
     {% endif %}
-    <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-read-aloud"
+    <button type="button" class="btn btn-sm btn-outline-secondary ue-weg" id="btn-read-aloud"
             onclick="toggleReadAloud()" aria-label="Tourdetails vorlesen">
       <i class="bi bi-volume-up me-1" id="read-aloud-icon"></i><span id="read-aloud-label">Vorlesen</span>
     </button>
@@ -323,39 +323,39 @@
           {% endif %}
         </div>
         <div class="d-flex gap-1 flex-wrap">
-          <button class="btn btn-sm btn-outline-light py-0 px-2 active" id="btn-osm"
+          <button class="btn btn-sm btn-outline-light py-0 px-2 active ue-weg" id="btn-osm"
                   onclick="switchLayer('osm',this)" title="Standardkarte (OpenStreetMap)">
             🗺️
           </button>
-          <button class="btn btn-sm btn-outline-light py-0 px-2" id="btn-cyc"
+          <button class="btn btn-sm btn-outline-light py-0 px-2 ue-weg" id="btn-cyc"
                   onclick="switchLayer('cyclosm',this)" title="Radkarte (CyclOSM) – Feldwege, Radwege und Wege kräftig">
             🚵
           </button>
-          <button class="btn btn-sm btn-outline-light py-0 px-2" id="btn-sat"
+          <button class="btn btn-sm btn-outline-light py-0 px-2 ue-weg" id="btn-sat"
                   onclick="switchLayer('sat',this)" title="Luftbild (Satellit)">
             🛰️
           </button>
           {% if gpx_data != 'null' %}
-          <button class="btn btn-sm btn-outline-light py-0 px-2" id="btn-elev"
+          <button class="btn btn-sm btn-outline-light py-0 px-2 ue-weg" id="btn-elev"
                   onclick="toggleElevationOverlay()" title="Höhenprofil ein/aus">
             ⛰️
           </button>
           {% endif %}
 
           {% if photos|selectattr('has_gps')|list|length > 0 %}
-          <button class="btn btn-sm btn-outline-light py-0 px-2 active" id="btn-photos"
+          <button class="btn btn-sm btn-outline-light py-0 px-2 active ue-weg" id="btn-photos"
                   onclick="togglePhotoLayer()" title="Fotos ein/aus">
             📷
           </button>
           {% endif %}
           {% if gastro_near %}
-          <button class="btn btn-sm btn-outline-light py-0 px-2 active" id="btn-gastro"
+          <button class="btn btn-sm btn-outline-light py-0 px-2 active ue-weg" id="btn-gastro"
                   onclick="toggleGastroLayer()" title="Einkehr an der Strecke ein/aus ({{ gastro_near|length }})">
             ☕
           </button>
           {% endif %}
           {% if gpx_data != 'null' %}
-          <button class="btn btn-sm btn-outline-light py-0 px-2" id="btn-osm-gastro"
+          <button class="btn btn-sm btn-outline-light py-0 px-2 ue-weg" id="btn-osm-gastro"
                   onclick="toggleOsmGastro()" title="Einkehr entlang der Strecke in OpenStreetMap suchen">
             🔍☕
           </button>
@@ -535,7 +535,7 @@
 
     <!-- GPX upload with drag & drop -->
     {% if current_user.is_organizer and not tour.gpx_file %}
-    <form id="gpx-form" method="post" action="{{ url_for('tour_upload_gpx', tour_id=tour.id) }}"
+    <form id="gpx-form" class="ue-weg" method="post" action="{{ url_for('tour_upload_gpx', tour_id=tour.id) }}"
           enctype="multipart/form-data">
       <div id="gpx-drop" class="card mb-3"
            style="border:2px dashed #adb5bd;cursor:pointer;transition:all .2s"
@@ -556,7 +556,7 @@
     {% endif %}
     {# Build v: GPX über Login-geschützte Route; Tour-Paket = GPX + alle Fotos + tour.txt #}
     {% if tour.gpx_file or photos %}
-    <div class="mb-3 d-flex flex-wrap gap-2">
+    <div class="mb-3 d-flex flex-wrap gap-2 ue-weg">
       {% if tour.gpx_file %}
       <a href="{{ url_for('tour_gpx_download', tour_id=tour.id) }}"
          class="btn btn-sm btn-outline-djo" title="GPX-Track dieser Tour herunterladen">
@@ -640,7 +640,7 @@
         {% if can_manage %}
         {# Build ab: druckbare Liste mit Telefon/Notfallkontakt – nur Tourleitung #}
         <a href="{{ url_for('tour_participants_print', tour_id=tour.id) }}" target="_blank"
-           class="btn btn-sm btn-light py-0" title="Teilnehmerliste mit Telefon und Notfallkontakt drucken">
+           class="btn btn-sm btn-light py-0 ue-weg" title="Teilnehmerliste mit Telefon und Notfallkontakt drucken">
           <i class="bi bi-printer me-1"></i>Liste
         </a>
         {% endif %}
@@ -846,7 +846,7 @@
 
     {# Build ab: Fahrgemeinschaften – Angebote mit freien Plätzen und Mitfahrwünsche #}
     {% if tour.status == 'planned' or rides %}
-    <div class="card mb-3" id="fahrgemeinschaft">
+    <div class="card mb-3 ue-weg" id="fahrgemeinschaft">
       <div class="card-header card-header-djo d-flex justify-content-between align-items-center"
            role="button" data-bs-toggle="collapse" data-bs-target="#rides-body"
            aria-expanded="false" aria-controls="rides-body" title="Bereich auf-/zuklappen">
@@ -958,7 +958,7 @@
     <div class="card mb-3" id="weather-card" style="display:none">
       <div class="card-header card-header-djo d-flex justify-content-between align-items-center">
         <span><i class="bi bi-cloud-sun me-1"></i>Wetter am Tourtag</span>
-        <button onclick="toggleVerlauf()" id="verlauf-btn"
+        <button onclick="toggleVerlauf()" id="verlauf-btn" data-ue="weg"
                 style="background:#f0a500;color:#1a2a4a;border:0;border-radius:6px;
                        padding:2px 10px;font-size:.78rem;cursor:pointer;font-weight:600">
           <i class="bi bi-graph-up me-1"></i>Tagesverlauf
@@ -1097,7 +1097,7 @@
         {% set photos_est = photos|selectattr('gps_estimated')|list|length %}
         {% if photos and (tour.gpx_file or live_recs) and (photos_no_gps or photos_est)
               and (current_user.is_admin or current_user.is_organizer or tour.created_by == current_user.id) %}
-        <div class="border rounded p-2 mb-2 bg-light" id="place-on-track">
+        <div class="border rounded p-2 mb-2 bg-light ue-weg" id="place-on-track">
           {% if gpx_timed %}
           <form method="post" action="{{ url_for('tour_photos_place_on_track', tour_id=tour.id) }}"
                 class="d-flex flex-wrap align-items-center gap-2">
@@ -1330,7 +1330,7 @@
 {% if videos or True %}
 <div class="row mt-3">
   <div class="col-12">
-    <div class="card mb-3" id="videos">
+    <div class="card mb-3 ue-weg" id="videos">
       <div class="card-header card-header-djo d-flex justify-content-between align-items-center">
         <span>
           <i class="bi bi-camera-video me-1"></i>Videos

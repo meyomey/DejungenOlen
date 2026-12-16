@@ -13,6 +13,16 @@
 > Falls nach der ersten bv-Fahrt gewünscht: Anker beim Anfahren 25 → 10 m, und Stand-Punkte nur
 > bei ≥ 5 m echter Bewegung. Beides klein und voneinander unabhängig.
 
+## 1.6.2 – 2026-11-13 (Build cw) – Einfache Oberfläche, Schritt 3 (Tourseite)
+
+- Allgemeiner Mechanismus in `base.html`: `html.ui-einfach .ue-weg` und `[data-ue="weg"]` → `display:none`. Damit lässt sich
+  künftig jedes Element mit einer Klasse ausblenden – ein Code, Rechte unverändert.
+- Tourseite einfach – **ausgeblendet:** Vorlesen, Karten-Ebenen (OSM/Rad/Satellit/Höhenprofil/Fotos/Gastro/OSM-Gastro), GPX-Upload,
+  GPX/ZIP-Download, Teilnehmerliste drucken, Fahrgemeinschaften, Wetter-Verlauf, „Fotos auf Track platzieren", Videos.
+- **Bleibt:** Fahren, Anmeldung (Dabei/Vielleicht/Abgesagt), Karte mit Vollbild + Live-Knopf, Beschreibung, Treffpunkt, Teilnehmer,
+  Wetter, Live-Aufzeichnung (Track übernehmen), Fotos (Upload/Kamera), Kommentare, Orga-Aktionen (Abschließen/Absagen/Nochmal).
+- Tests `tests/test_build_cw.py` (4). Suite **782 grün**.
+
 ## 1.6.1 – 2026-11-13 (Build cv) – Einfache Oberfläche, Schritt 2 (Live-Karte)
 
 - Nur CSS über `html.ui-einfach` in `touren/live.html` – ein Code, keine Rechte-Unterschiede.

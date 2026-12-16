@@ -868,6 +868,8 @@ updateDarkUI();
 
 /* Build x: Großschrift-Modus (pro Nutzer, users.large_text) – alles skaliert über rem,
    dazu größere Tipp-Flächen, kräftigere Grautöne und weniger Mini-Schrift */
+/* Build cw: Einfache Ansicht – alles mit .ue-weg (oder data-ue="weg") verschwindet, Rechte bleiben. */
+html.ui-einfach .ue-weg, html.ui-einfach [data-ue="weg"] { display: none !important; }
 html.big-text { font-size: 120%; }
 html.big-text body { line-height: 1.55; }
 html.big-text .small, html.big-text small, html.big-text .form-text { font-size: .95em !important; }
