@@ -230,7 +230,7 @@ class RateLimitStoreCleanupTest(AppTestCase):
 class BuildMarkerTest(AppTestCase):
 
     def test_build_marker(self):
-        self.assertEqual(appmod.APP_BUILD, '2026-11-13 cx')
+        self.assertEqual(appmod.APP_BUILD, '2026-11-13 cy')
 
 
 class PauseDetectionTest(AppTestCase):
@@ -1392,6 +1392,7 @@ class GroupSeparationTest(AppTestCase):
         self.assertNotIn('Fremd-Gruppen-Tour', html)
 
         # 5) Rangliste Gruppe A (Olen): Gast Gina nur mit IHREN Gruppe-A-Werten
+        self.client.post('/profil/ansicht', data={'mode': 'komplett'})   # Build cy: Tabs nur in der Komplett-Ansicht
         html = self.get_html('/rangliste')
         self.assertIn('Gina Gast', html)
         self.assertIn('40.0 km', html)
@@ -1400,6 +1401,7 @@ class GroupSeparationTest(AppTestCase):
 
         # 6) Rangliste Gruppe B: dieselbe Gästin, nur Gruppe-B-Werte
         self.login('fremd@test.de')
+        self.client.post('/profil/ansicht', data={'mode': 'komplett'})   # Build cy
         html = self.get_html('/rangliste')
         self.assertIn('Gina Gast', html)
         self.assertIn('200.0 km', html)
@@ -1525,6 +1527,7 @@ class GuestMergeAndSortTest(AppTestCase):
             db.session.commit()
         self.ensure_participant(self.t_done_id, self.mem_id, status='attending', confirmed=True)
         self.login_org()
+        self.client.post('/profil/ansicht', data={'mode': 'komplett'})   # Build cy: Tabs nur in der Komplett-Ansicht
         html = self.get_html('/rangliste')
         self.assertLess(html.index('Amanda Vorn'), html.index('Hein Mück'),
                         'Gast mit 2 Touren soll vor dem 1-Tour-Mitglied sortiert sein')
@@ -2055,7 +2058,7 @@ class VersionBumpAndHintWrapTest(AppTestCase):
 
     def test_k_version_1_5_0(self):
         self.assertEqual(appmod.APP_VERSION, '1.5.0')
-        self.assertEqual(appmod.APP_BUILD, '2026-11-13 cx')
+        self.assertEqual(appmod.APP_BUILD, '2026-11-13 cy')
 
     def test_k_aufklapp_buttons_wrappen(self):
         css = open(os.path.join(ROOT, 'static', 'css', 'style.css'), encoding='utf-8').read()

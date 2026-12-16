@@ -118,7 +118,18 @@
           </a>
         </li>
         {% if ui_einfach %}
-        {# Build cu: Einfache Ansicht – nur Start, Touren, Mitglieder; alles andere über Konto-Menü „Alle Funktionen“ #}
+        {# Build cu: Einfache Ansicht – Start, Touren, Archiv, Rangliste, Mitglieder (Build cy: Archiv + Rangliste dazu);
+           alles andere über Konto-Menü „Alle Funktionen“ #}
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint in ('archiv', 'archiv_suche') %}active{% endif %}" href="{{ url_for('archiv') }}">
+            <i class="bi bi-archive me-1"></i><span class="nav-label">Archiv</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'rangliste' %}active{% endif %}" href="{{ url_for('rangliste') }}">
+            <i class="bi bi-trophy me-1"></i><span class="nav-label">Rangliste</span>
+          </a>
+        </li>
         <li class="nav-item">
           <a class="nav-link {% if request.endpoint == 'mitglieder' %}active{% endif %}" href="{{ url_for('mitglieder') }}">
             <i class="bi bi-people me-1"></i><span class="nav-label">Mitglieder</span>
@@ -789,11 +800,16 @@ updateDarkUI();
   </a>
   {% endif %}
   {% if ui_einfach %}
-  {# Build cu: einfache Ansicht – Mitglieder statt Archiv in der unteren Leiste #}
-  <a href="{{ url_for('mitglieder') }}"
-     class="bottom-nav-item {% if request.endpoint == 'mitglieder' %}active{% endif %}">
-    <i class="bi bi-people"></i>
-    <span>Mitglieder</span>
+  {# Build cu/cy: einfache Ansicht – Archiv und Rangliste in der unteren Leiste (Mitglieder oben im Menü) #}
+  <a href="{{ url_for('archiv') }}"
+     class="bottom-nav-item {% if request.endpoint in ('archiv', 'archiv_suche') %}active{% endif %}">
+    <i class="bi bi-archive-fill"></i>
+    <span>Archiv</span>
+  </a>
+  <a href="{{ url_for('rangliste') }}"
+     class="bottom-nav-item {% if request.endpoint == 'rangliste' %}active{% endif %}">
+    <i class="bi bi-trophy-fill"></i>
+    <span>Rangliste</span>
   </a>
   {% else %}
   <a href="{{ url_for('archiv') }}"

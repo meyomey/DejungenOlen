@@ -13,6 +13,16 @@
 > Falls nach der ersten bv-Fahrt gewünscht: Anker beim Anfahren 25 → 10 m, und Stand-Punkte nur
 > bei ≥ 5 m echter Bewegung. Beides klein und voneinander unabhängig.
 
+## 1.6.4 – 2026-11-13 (Build cy) – Einfache Ansicht: Archiv einsehbar + einfache Rangliste
+
+- Nutzer: „das Archiv soll auch einsehbar sein und eine einfache Rangliste für einfache User".
+- Einfaches Menü jetzt **Start · Touren · Archiv · Rangliste · Mitglieder** (+ Neue Tour / Admin je Rolle); untere Leiste Mobil
+  **Start · Touren · Archiv · Rangliste · Profil**.
+- Archiv einfach: Liste, Suche und Jahresfilter wie gehabt; CSV, GPX-ZIP, GPX- und Tour-Paket-Downloads `ue-weg`.
+- **Einfache Rangliste**: zwei schlichte Listen „📅 Dieses Jahr" und „∞ Alle Jahre" – Platz (🥇🥈🥉), Name, Touren, km; eigene
+  Zeile hervorgehoben „(du)". Keine Tabs, kein Podest, keine Abzeichen. Komplett-Ansicht unverändert.
+- Tests `tests/test_build_cy.py` (5); ag/cu-Tests auf Komplett-Ansicht gestellt bzw. angepasst. Suite **790 grün**.
+
 ## 1.6.3 – 2026-11-13 (Build cx) – Einfache Oberfläche, Schritt 4 (Profil) – Serie abgeschlossen
 
 - Profil einfach – **ausgeblendet:** Kalender-Abo, Tracker-App. **Bleibt:** Profilbild, Name/Spitzname/Über mich, Notfallkontakt,

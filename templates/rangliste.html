@@ -7,6 +7,42 @@
 </h2>
 <p class="text-muted small mb-4">Alle Zeiten – nur bestätigte Fahrten. Gäste (ohne App-Konto) sind mit dem Badge „Gast“ markiert.</p>
 
+{% if ui_einfach %}
+{# Build cy: Einfache Rangliste – zwei schlichte Listen (dieses Jahr, alle Jahre): Platz, Name, Touren, km.
+   Keine Tabs, kein Podest, keine Abzeichen. Komplett-Ansicht unverändert im else-Zweig. #}
+{% macro einfach_liste(items, key, titel) %}
+<div class="card mb-3">
+  <div class="card-header card-header-djo">{{ titel }}</div>
+  <div class="list-group list-group-flush">
+    {% set ns = namespace(pos=0) %}
+    {% for r in items %}
+    {% set n = (r.tours_by_year.get(year, 0) if key == 'jahr' else r.tour_count) %}
+    {% if n > 0 %}
+    {% set ns.pos = ns.pos + 1 %}
+    <div class="list-group-item d-flex align-items-center gap-3 py-2 {% if r.user and r.user.id == current_user.id %}bg-warning bg-opacity-10{% endif %}">
+      <div class="fw-bold text-center" style="width:2.2em;font-size:1.15rem">
+        {% if ns.pos == 1 %}🥇{% elif ns.pos == 2 %}🥈{% elif ns.pos == 3 %}🥉{% else %}{{ ns.pos }}.{% endif %}
+      </div>
+      <div class="flex-grow-1 fw-semibold" style="color:var(--djo-navy)">
+        {% if r.guest %}{{ r.gname }} <span class="badge bg-secondary" style="font-size:.6rem">Gast</span>
+        {% else %}<a href="{{ url_for('profil', user_id=r.user.id) }}" class="text-decoration-none" style="color:inherit">{{ r.user.display_name }}</a>{% endif %}
+        {% if r.user and r.user.id == current_user.id %}<span class="text-muted small">(du)</span>{% endif %}
+      </div>
+      <div class="text-end text-nowrap">
+        <div class="fw-bold">{{ n }} {{ 'Tour' if n == 1 else 'Touren' }}</div>
+        {% if key != 'jahr' and r.total_km %}<div class="text-muted small">{{ r.total_km|int }} km</div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+    {% if ns.pos == 0 %}<div class="list-group-item text-muted">Noch keine bestätigten Fahrten.</div>{% endif %}
+  </div>
+</div>
+{% endmacro %}
+{{ einfach_liste(annual, 'jahr', '📅 Dieses Jahr (' ~ year ~ ')') }}
+{{ einfach_liste(ranking, 'gesamt', '∞ Alle Jahre') }}
+{% else %}
+
 <!-- ── Tabs ──────────────────────────────────────────────────────────────────── -->
 <ul class="nav nav-pills mb-4 gap-2">
   <li class="nav-item">
@@ -313,6 +349,7 @@
   </div>
 </div>
 
+{% endif %}{# /ui_einfach #}
 {% endblock %}
 
 {% block scripts %}

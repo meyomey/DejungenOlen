@@ -23,7 +23,7 @@ class UiModeTest(AppTestCase):
         html = self.client.get('/').get_data(as_text=True)
         self.assertIn('class="ui-einfach"', html.replace('class="big-text ui-einfach"', 'class="ui-einfach"'))
         self.assertIn('Alle Funktionen', html)                 # Umschalter im Konto-Menü
-        self.assertNotIn('>Archiv<', html.replace('</span>', '<'))   # kein Archiv-Menüpunkt
+        self.assertNotIn('>Gastro<', html.replace('</span>', '<'))   # kein Gastro-Menüpunkt (Archiv seit cy wieder da)
         self.assertNotIn("url_for('gastro_list')", html)
         # einfache Startseite: je nach Zusage-Stand „Ich fahre mit“ oder „Du bist dabei“
         self.assertTrue('Ich fahre mit' in html or 'Du bist dabei' in html, html[:300])
