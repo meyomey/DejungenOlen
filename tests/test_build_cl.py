@@ -76,12 +76,12 @@ class ClientTest(unittest.TestCase):
             self.js = f.read()
 
     def test_knopf_und_hinweis_ehrlich(self):
-        self.assertIn("'📡 Tracker-App · vor ' + trackerMinAgo() + ' min'", self.js)
+        self.assertIn("'⏹ Fahrt beenden · 📡 Tracker vor ' + trackerMinAgo() + ' min'", self.js)   # Build ct
         self.assertIn("gilt der Tracker bis '\n       + trackerBisUhr() + ' Uhr als aktiv", self.js)
         self.assertNotIn("'📡 Tracker-App läuft'", self.js)
 
     def test_link_zum_abschliessen(self):
-        self.assertIn('Tracker beendet? Fahrt jetzt abschließen', self.js)
+        self.assertIn('Ja, abschließen', self.js)   # Build ct: Rückfrage statt verstecktem Link
         self.assertIn("JSON.stringify({tour_id: TOUR_ID, force: 1})", self.js)
         # Status-Meldungen mit Link müssen als HTML gesetzt werden
         self.assertIn("setStatus(trackerStatusHtml(), 'sharing', true)", self.js)

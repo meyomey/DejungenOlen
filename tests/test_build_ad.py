@@ -923,7 +923,7 @@ class FahrtStartFunktioniertTest(unittest.TestCase):
         # Build ci: zusätzlich der Tracker-Zustand (trk) – ohne Tracker wie bisher
         self.assertIn("(sharing ? '⏹ Fahrt beenden' : '▶ Fahrt starten')", live)
         self.assertIn("b.classList.toggle('btn-success', !sharing && !trk);", live)
-        self.assertIn("b.classList.toggle('btn-danger', sharing && !trk);", live)
+        self.assertIn("b.classList.toggle('btn-danger', sharing || trk);", live)
 
     def test_gesperrter_knopf_bleibt_wirklich_stumm(self):
         live = _live()

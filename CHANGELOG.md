@@ -13,6 +13,22 @@
 > Falls nach der ersten bv-Fahrt gewünscht: Anker beim Anfahren 25 → 10 m, und Stand-Punkte nur
 > bei ≥ 5 m echter Bewegung. Beides klein und voneinander unabhängig.
 
+## 1.5.0 – 2026-11-13 (Build ct) – Fahrt beenden, während der Tracker läuft
+- **Frage:** „wie beende ich eine Fahrt, wenn ich zuhause wieder angekommen bin. Geht irgendwie nicht
+  so einfach wenn der Tracker noch läuft, oder?" – Stimmte: Knopf blau/tot, Beenden nur über Traccar
+  (+15 min Wartezeit) oder einen versteckten Link im Hinweistext.
+- **Neu:** Der große Knopf ist im Tracker-Modus **rot und antippbar**: „⏹ Fahrt beenden · 📡 Tracker vor
+  X min". Antippen → Rückfrage „Fahrt abschließen? Danach in der Traccar-App den Dienststatus
+  ausschalten … **Ja, abschließen** · Abbrechen" → Abschluss (force), GPX-/Übernahme-Hinweis wie bei
+  einer Browser-Fahrt, auf Android Link „Traccar öffnen".
+- **Server:** Bewusster Abschluss setzt `live_stops.hold_until` = +30 min (`TRACKER_HOLD_MIN`,
+  Migration automatisch). Traccar-Punkte bis dahin eröffnen **keine** neue Fahrt (Notiz „ignoriert:
+  Fahrt beendet – neue Fahrt ab HH:MM Uhr (oder „Fahrt starten" auf der Live-Karte)"); Punkte vor dem
+  Siegel bleiben Nachzügler (nur Spur). „Fahrt starten" im Browser (resume) hebt die Sperre auf;
+  normales Browser-Beenden ohne Tracker bleibt bei 2 min.
+- Der versteckte Link „Tracker beendet? Fahrt jetzt abschließen" entfällt.
+- Tests `tests/test_build_ct.py` (6); ci/cl/cn/ad an Knopffarbe/Wortlaut angepasst. Suite **768 grün**.
+
 ## 1.5.0 – 2026-11-13 (Build cs) – Rückfrage „Traccar öffnen?" vor dem Browser-Start
 - **Frage:** „Wenn man eine Fahrt startet, kann man prüfen ob Traccar client installiert ist? Und wenn
   ja, darauf hinweisen die App zu starten?" – Installiert kann eine Webseite nicht sehen; aber ob je ein

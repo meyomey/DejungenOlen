@@ -277,6 +277,7 @@ class LiveStop(db.Model):
     tour_id    = db.Column(db.Integer, db.ForeignKey('tours.id'), primary_key=True)
     user_id    = db.Column(db.Integer, db.ForeignKey('users.id'), primary_key=True)
     stopped_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    hold_until = db.Column(db.DateTime, nullable=True)   # Build ct: bis dahin startet kein Traccar-Punkt eine neue Fahrt (bewusster Abschluss per Knopf)
     tour       = db.relationship('Tour')
     user       = db.relationship('User')
 

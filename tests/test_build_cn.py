@@ -62,7 +62,7 @@ class NeustartUndNotizTest(AppTestCase):
         r = self._push().get_json()
         self.assertEqual(r.get('ignored'), 'Fahrt beendet')
         n = self._note()
-        self.assertIn('ignoriert: Fahrt gerade beendet – neue Fahrt ab', n)
+        self.assertIn('ignoriert: Fahrt beendet – neue Fahrt ab', n)   # Build ct: Wortlaut
         self.assertIn(appmod._fmt_local_hm(stop + dt.timedelta(minutes=2)) + ' Uhr', n)
 
     def test_notiz_nachzuegler_und_kein_tourtag(self):

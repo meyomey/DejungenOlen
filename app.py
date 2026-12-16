@@ -90,7 +90,7 @@ app.config.from_object(Config)
 
 # ─── Versionskennung (bei jeder Auslieferung hochzählen) ─────────────────────
 APP_VERSION = '1.5.0'
-APP_BUILD   = '2026-11-13 cs'   # Datum + Buchstabe pro Auslieferung am selben Tag
+APP_BUILD   = '2026-11-13 ct'   # Datum + Buchstabe pro Auslieferung am selben Tag
 
 
 @app.after_request
@@ -5902,14 +5902,19 @@ def location_stop():
     LiveLocation.query.filter_by(tour_id=tour_id, user_id=current_user.id).delete()
     # Build 11-06s: Siegel setzen – damit halten Zombie-Sender (vergessene Tabs/Hände mit
     # noch laufender Sendeschleife) die Fahrt nicht mehr „unten“; resume startet neu.
+    # Build ct: Bewusster Abschluss per Knopf bei laufendem Tracker (force) → Sperre TRACKER_HOLD_MIN:
+    # Traccar sendet zu Hause meist weiter (Dienst vergessen) – diese Punkte dürfen keine neue Fahrt
+    # eröffnen. Aufgehoben wird die Sperre durch „Fahrt starten“ im Browser (resume) oder Zeitablauf.
+    now = datetime.utcnow()
+    hold = now + timedelta(minutes=TRACKER_HOLD_MIN) if force else None
     stop_mark = LiveStop.query.filter_by(tour_id=tour_id, user_id=current_user.id).first()
     if stop_mark is not None:
-        stop_mark.stopped_at = datetime.utcnow()
+        stop_mark.stopped_at = now
+        stop_mark.hold_until = hold
     else:
-        db.session.add(LiveStop(tour_id=tour_id, user_id=current_user.id,
-                                stopped_at=datetime.utcnow()))
+        db.session.add(LiveStop(tour_id=tour_id, user_id=current_user.id, stopped_at=now, hold_until=hold))
     db.session.commit()
-    return jsonify({'ok': True})
+    return jsonify({'ok': True, 'hold_min': TRACKER_HOLD_MIN if force else 0})
 
 
 # ─── Build cg: Hintergrund-Tracking über eine Tracker-App (Traccar Client, OsmAnd-Protokoll) ────
@@ -5929,6 +5934,7 @@ TRACKER_MAX_ALTER_H = 12          # Traccar puffert offline und sendet nach – 
 # seit ci/cl immer „Tracker war aus" – jeder Punkt, der NACH dem Siegel liegt (plus 2 min Luft für
 # Uhren/Puffer), ist darum eine bewusst neu gestartete Fahrt. Ältere Punkte bleiben Nachzügler (nur Spur).
 TRACKER_NEUSTART_MIN = 2
+TRACKER_HOLD_MIN = 30             # Build ct: nach bewusstem Abschluss per Knopf („zu Hause angekommen“)
 
 
 def _tracker_tour_for(user, local_day):
@@ -6085,9 +6091,12 @@ def traccar_push(token=None):
             db.session.commit()
             _note('Nachzügler (Punktzeit vor dem Fahrtende) – nur Spur')
             return jsonify({'ok': True, 'tour_id': tour.id, 'recorded': recorded, 'late': True})
-        if now < stop_mark.stopped_at + timedelta(minutes=TRACKER_NEUSTART_MIN):
-            _note('ignoriert: Fahrt gerade beendet – neue Fahrt ab '
-                  + _fmt_local_hm(stop_mark.stopped_at + timedelta(minutes=TRACKER_NEUSTART_MIN)) + ' Uhr')
+        frei_ab = stop_mark.stopped_at + timedelta(minutes=TRACKER_NEUSTART_MIN)
+        if stop_mark.hold_until and stop_mark.hold_until > frei_ab:
+            frei_ab = stop_mark.hold_until                # Build ct: bewusster Abschluss → längere Sperre
+        if now < frei_ab:
+            _note('ignoriert: Fahrt beendet – neue Fahrt ab ' + _fmt_local_hm(frei_ab)
+                  + ' Uhr (oder „Fahrt starten“ auf der Live-Karte)')
             return jsonify({'ok': True, 'tour_id': tour.id, 'ignored': 'Fahrt beendet'})
         db.session.delete(stop_mark)                     # deutlich später → neue Fahrt
     existing = LiveLocation.query.filter_by(tour_id=tour.id, user_id=user.id).first()
@@ -11733,6 +11742,7 @@ def migrate_db():
     add_column('live_locations', 'tracker_at', 'DATETIME')  # Build ci: Tracker hat Vorfahrt
     add_column('users', 'tracker_seen_at', 'DATETIME')     # Build cm: Traccar je benutzt → Hinweis auf der Live-Karte
     add_column('users', 'tracker_note', 'VARCHAR(160)')    # Build cn: Ergebnis des letzten Traccar-Punkts (sichtbar auf der Live-Karte)
+    add_column('live_stops', 'hold_until', 'DATETIME')             # Build ct: Sperre nach bewusstem Abschluss
     add_column('push_subscriptions', 'label', 'VARCHAR(80)')        # Build cr: Gerät erkennbar
     add_column('push_subscriptions', 'last_ok_at', 'DATETIME')      # Build cr
     add_column('push_subscriptions', 'last_error', 'VARCHAR(200)')  # Build cr

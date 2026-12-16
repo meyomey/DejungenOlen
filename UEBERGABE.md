@@ -1,10 +1,10 @@
-# Übergabe – Stand Build `cs`
+# Übergabe – Stand Build `ct`
 
 > **Zweck:** Diese Datei ist der Einstieg für einen frischen Chat. Sie beschreibt, wie in
 > diesem Projekt gearbeitet wird, was zuletzt passiert ist und was als Nächstes ansteht.
 > **Bei jedem neuen Build aktuell halten** (Abschnitt 3 und 6).
 >
-> Stand: 2026-11-12, Build `2026-11-13 cs`, Branch `arena/cf89d938-dejungenolen` (Fortsetzung von `arena/9599fe55-dejungenolen`),
+> Stand: 2026-11-12, Build `2026-11-13 ct`, Branch `arena/cf89d938-dejungenolen` (Fortsetzung von `arena/9599fe55-dejungenolen`),
 > HEAD siehe `git log -1`, Arbeitsbaum sauber.
 
 ---
@@ -50,7 +50,7 @@ dann, dass hinter dem Symptom zwei Ursachen stecken (so war es bei Build `ca`).
 ```bash
 cd /home/user/DejungenOlen
 .venv/bin/python -m unittest discover -s tests -q      # volle Suite, ~115 s
-.venv/bin/python -m unittest tests.test_build_cs -q    # nur ein Build
+.venv/bin/python -m unittest tests.test_build_ct -q    # nur ein Build
 .venv/bin/python -m pyflakes app.py tests/             # Lint
 ```
 
@@ -81,9 +81,14 @@ schnellste Weg, Bilder zu prüfen** – siehe Rezept in Abschnitt 5.
 
 ---
 
-## 3. Stand jetzt: Build `2026-11-13 cs` (fertig, ausgeliefert)
+## 3. Stand jetzt: Build `2026-11-13 ct` (fertig, ausgeliefert)
 
-### 3.0 Build `cs` – Rückfrage „Traccar öffnen?" ✅
+### 3.0 Build `ct` – Fahrt beenden bei laufendem Tracker ✅
+> Knopf im Tracker-Modus rot „⏹ Fahrt beenden · 📡 Tracker vor X min" → `trackerStopFrage()` →
+`forceStopTracker()`. Server: `live_stops.hold_until` (+30 min, `TRACKER_HOLD_MIN`) sperrt neue
+Traccar-Fahrt; resume hebt auf. Knopf-Klassen: `btn-danger` bei `sharing || trk`, kein `btn-info` mehr.
+
+### 3.0l Build `cs` – Rückfrage „Traccar öffnen?" ✅
 > Vor dem Browser-Start, wenn `TRACKER_SEEN_TXT` gesetzt: Traccar öffnen (Android-Intent) oder
 trotzdem Browser (je Tour gemerkt). `startShare(force)` – Tests, die den Funktionskopf greifen,
 brauchen `startShare(force)`.
@@ -202,9 +207,9 @@ Einkehr)“. Streckenfunde nur noch auf der Tour-Seite (Build u).
 | | |
 |---|---|
 | `APP_VERSION` | `1.5.0` |
-| `APP_BUILD` | `2026-11-13 cs` (app.py Z. 93) |
-| Tests | `tests/test_build_cs.py` **3**, volle Suite **762 grün** (~140 s) |
-| Pakete | `deploy/deploy_v1.5.0_2026-11-13cs_aenderungen.zip` · `…_komplett.zip` |
+| `APP_BUILD` | `2026-11-13 ct` (app.py Z. 93) |
+| Tests | `tests/test_build_ct.py` **6**, volle Suite **768 grün** (~140 s) |
+| Pakete | `deploy/deploy_v1.5.0_2026-11-13ct_aenderungen.zip` · `…_komplett.zip` |
 | Geprüft | Simulation vorher/nachher (Node, echter Template-Code), ZIP entpackt + Tests darin |
 
 **Hinweis zur Paket-Probe:** Zwei Tests (`test_az_deploy_date_freshness`,
@@ -302,7 +307,7 @@ Wenn eine neue Meldung kommt:
 1. Wörtlich zitieren, Akzeptanz im Code prüfen.
 2. Nachstellen (Skript, das den Fehler zeigt).
 3. Beheben, Gegenprobe, Tests, CHANGELOG.
-4. Buchstabe hochzählen: nach `cs` kommt `ct`, `cu`, … (immer Kleinbuchstaben, `z` → `aa`).
+4. Buchstabe hochzählen: nach `ct` kommt `cu`, `cv`, … (immer Kleinbuchstaben, `z` → `aa`).
 5. `APP_BUILD` auf das **heutige** Datum + neuen Buchstaben setzen.
 6. Deploy-Pakete, Probe, Commit, Push.
 7. **Diese Datei aktualisieren** (Abschnitt 3, 4 und 6).
@@ -326,7 +331,7 @@ Wenn eine neue Meldung kommt:
 | ↳ `tour_headcount` 8279 | Mitglieder **+ Gäste** – die verbindliche Kopfzahl |
 | ↳ `_de_name_key` 7260 | Telefonbuch-Sortierung (Ä→A, Ö→O, Ü→U, ß→ss) |
 | ↳ `traccar_push` ~5986 | `/api/traccar` (OsmAnd): Token → Nutzer, Zeit, Tour (`_tracker_tour_for` Tourtag ±1, Rückfall `_tracker_pinned_tour`), Siegel-Regeln, `_note()` = `users.tracker_note` |
-| ↳ `TRACKER_*` ~5646/5895–5923 | `ACTIVE_S` 15 min (Vorfahrt), `MAX_ALTER_H` 12, `NEUSTART_MIN` 2, `TOUR_PIN_H` 12 |
+| ↳ `TRACKER_*` ~5646/5895–5923 | `ACTIVE_S` 15 min (Vorfahrt), `MAX_ALTER_H` 12, `NEUSTART_MIN` 2, `HOLD_MIN` 30 (ct), `TOUR_PIN_H` 12 |
 | ↳ `location_update` / `location_stop` ~5736/5855 | Browser-Sendepfad; bei aktivem Tracker `recorded:false, tracker:true` bzw. kein Siegel (außer `force=1`) |
 | ↳ `_live_locations_payload` ~5621 | Standorte inkl. `tracker_ago`, `batt`, `charging` |
 | ↳ `_live_track_ascent` ~5482 | Höhenmeter (Schwelle 10 m) aus `live_track_points.ele` |
@@ -348,6 +353,7 @@ Wenn eine neue Meldung kommt:
 
 | Build | Datum | Thema |
 |---|---|---|
+| `ct` | 2026-11-13 | Fahrt beenden bei laufendem Tracker: roter Knopf, Rückfrage, 30-min-Sperre (`hold_until`) |
 | `cs` | 2026-11-13 | Live-Karte: Rückfrage „Traccar öffnen / trotzdem Browser" vor dem Start, wenn Traccar eingerichtet |
 | `cr` | 2026-11-13 | Push je Gerät: Geräteliste im Profil, Testnachricht-Ergebnis je Gerät |
 | `cq` | 2026-11-13 | Audit 10 (cg–cp): kein Code-Befund; README/Profil/UEBERGABE nachgezogen; Profil zeigt Tracker-Status |
@@ -379,8 +385,8 @@ Wenn eine neue Meldung kommt:
 ## 8. Text zum Einfügen in den neuen Chat
 
 > Wir machen mit der App „DejungenOlen" weiter. Lies bitte zuerst `UEBERGABE.md` im
-> Projektordner – dort steht der komplette Stand. Kurzfassung: Build `2026-11-13 cs` ist
+> Projektordner – dort steht der komplette Stand. Kurzfassung: Build `2026-11-13 ct` ist
 > fertig und ausgeliefert (Traccar-Hintergrund-Tracking komplett, Audit 10 ohne Code-Befund), Arbeitsbaum
-> sauber, alle 762 Tests grün. Arbeite weiter wie dort beschrieben: Meldung wörtlich
+> sauber, alle 768 Tests grün. Arbeite weiter wie dort beschrieben: Meldung wörtlich
 > nehmen, am echten Code nachmessen, mit echten Daten nachstellen, beheben, Gegenprobe,
-> Tests, CHANGELOG, neuer Build-Buchstabe (nach `cs` kommt `ct`), Deploy-Pakete, Push.
+> Tests, CHANGELOG, neuer Build-Buchstabe (nach `ct` kommt `cu`), Deploy-Pakete, Push.

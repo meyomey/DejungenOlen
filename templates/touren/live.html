@@ -1161,15 +1161,27 @@ function fmtUhr(ms) { const d = new Date(ms); return String(d.getHours()).padSta
 // Build cl: „Ist das normal dass Tracker App läuft? Die Tracker App habe ich beendet." – Traccar
 // meldet kein „Dienst aus"; der Server hält den Tracker 15 min nach dem letzten Punkt für aktiv.
 // Deshalb (1) ehrlicher Knopf/Hinweis mit „zuletzt vor X min · gilt bis HH:MM als aktiv" und
-// (2) Link „Tracker beendet? Fahrt jetzt abschließen" → /api/location/stop mit force=1.
+// (2) Abschluss per Knopf (seit Build ct: Rückfrage „Ja, abschließen") → /api/location/stop mit force=1.
 function trackerMinAgo() { return Math.max(0, Math.round((Date.now() - trackerSeen) / 60000)); }
 function trackerBisUhr() { return fmtUhr(trackerSeen + TRACKER_ACTIVE_MS); }
 function trackerStatusHtml() {
   const m = trackerMinAgo();
   return '📡 Tracker-App · letzter Punkt ' + (m < 1 ? 'gerade eben' : 'vor ' + m + ' min') + ' (' + fmtUhr(trackerSeen) + ' Uhr) – '
-       + 'deine Position kommt aus Traccar, hier musst du nichts drücken. Kommt nichts mehr, gilt der Tracker bis '
-       + trackerBisUhr() + ' Uhr als aktiv. '
-       + '<a href="#" onclick="forceStopTracker(); return false;">Tracker beendet? Fahrt jetzt abschließen</a>';
+       + 'deine Position kommt aus Traccar. Kommt nichts mehr, gilt der Tracker bis '
+       + trackerBisUhr() + ' Uhr als aktiv. Zu Hause angekommen: „⏹ Fahrt beenden“ drücken.';   // Build ct: Knopf statt Link
+}
+// Build ct: „wie beende ich eine Fahrt, wenn ich zuhause wieder angekommen bin. Geht irgendwie nicht so
+// einfach wenn der Tracker noch läuft, oder?“ – Der große Knopf beendet jetzt auch im Tracker-Modus:
+// Rückfrage → Abschluss (force) → Hinweis, Traccar auszuschalten (Android: Link in die App). Der
+// Server sperrt Traccar-Punkte danach 30 min gegen eine versehentliche neue Fahrt.
+function trackerStopFrage() {
+  setStatus('⏹ Fahrt abschließen? Danach bitte in der Traccar-App den <b>Dienststatus ausschalten</b>, sonst läuft die App im Hintergrund weiter. '
+          + '<a href="#" class="fw-semibold" onclick="forceStopTracker(); return false;">Ja, abschließen</a> · '
+          + '<a href="#" onclick="refreshTrackerUi(true); return false;">Abbrechen</a>', 'warning', true);
+}
+function traccarAppLink() {
+  if (!/Android/.test(navigator.userAgent)) return '';
+  return ' <a href="intent://#Intent;package=org.traccar.client;scheme=traccar;end">Traccar öffnen</a> und Dienststatus aus.';
 }
 function forceStopTracker() {
   fetch('/api/location/stop', {method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -1178,8 +1190,11 @@ function forceStopTracker() {
       if (!d || !d.ok) { setStatus('Abschließen hat nicht geklappt – bitte noch einmal.', 'danger'); return; }
       trackerSeen = 0; trackerModus = false; sharing = false;
       updateShareBtn();
+      const hold = d.hold_min || 30;
       setStatus('⏹ Fahrt abgeschlossen. Deine Aufzeichnung ist gespeichert (<a href="' + DL_URL + '">GPX speichern</a>) – '
-                + '<a href="/touren/' + TOUR_ID + '#live-aufzeichnung">Tourseite</a>. Sendet Traccar doch noch, zählt ein Punkt erst nach 10 min wieder als neue Fahrt.', '', true);
+                + '<a href="/touren/' + TOUR_ID + '#live-aufzeichnung">Tourseite</a>. Jetzt Traccar ausschalten.' + traccarAppLink()
+                + ' Sendet die App doch weiter, startet das ' + hold + ' min lang keine neue Fahrt.', '', true);
+      showRecHint();
     }).catch(() => setStatus('Abschließen hat nicht geklappt – keine Verbindung.', 'danger'));
 }
 // Build cm: „Hier steht nur Fahrt starten. Hier sollte auch Traccar erwähnt werden, falls
@@ -1196,8 +1211,9 @@ function trackerIdleHtml() {
        + (TRACKER_PINNED ? ' Diese Tour ist jetzt 12 h lang das Ziel deines Trackers, auch ohne Termin.' : '');   // Build cp
 }
 if (TRACKER_SEEN_TXT && !trackerAktiv() && CAN_SHARE) setStatus(trackerIdleHtml(), '', true);
-function refreshTrackerUi() {
+function refreshTrackerUi(neuZeigen) {
   const aktiv = trackerAktiv();
+  if (aktiv && neuZeigen) { updateShareBtn(); setStatus(trackerStatusHtml(), 'sharing', true); return; }   // Build ct: Abbrechen
   if (aktiv && !trackerModus) {
     trackerModus = true;
     if (sharing) {
@@ -1216,7 +1232,7 @@ function refreshTrackerUi() {
 }
 function toggleShare() {
   if (trackerAktiv()) {
-    setStatus(trackerStatusHtml(), 'sharing', true);
+    trackerStopFrage();                                        // Build ct: Knopf beendet auch im Tracker-Modus
     return;
   }
   if (sharing) stopShare(false); else startShare();
@@ -1345,11 +1361,12 @@ function updateShareBtn() {
   const b = document.getElementById('btn-share');
   if (!b) return;
   const trk = trackerAktiv();                                   // Build ci
-  b.textContent = trk ? ('📡 Tracker-App · vor ' + trackerMinAgo() + ' min') : (sharing ? '⏹ Fahrt beenden' : '▶ Fahrt starten');   // Build cl
+  // Build ct: im Tracker-Modus ein roter Beenden-Knopf (vorher blau, nicht antippbar)
+  b.textContent = trk ? ('⏹ Fahrt beenden · 📡 Tracker vor ' + trackerMinAgo() + ' min') : (sharing ? '⏹ Fahrt beenden' : '▶ Fahrt starten');
   b.classList.toggle('btn-success', !sharing && !trk);
-  b.classList.toggle('btn-danger', sharing && !trk);
-  b.classList.toggle('btn-info', trk);
-  b.setAttribute('aria-disabled', trk ? 'true' : 'false');
+  b.classList.toggle('btn-danger', sharing || trk);
+  b.classList.toggle('btn-info', false);
+  b.setAttribute('aria-disabled', 'false');
   updatePauseBtn();
 }
 function toggleFollow() {

@@ -167,7 +167,7 @@ const ctx = {
   TRACKER_ACTIVE_MS: 900000, trackerSeen: 0, trackerModus: false, sharing: false,
   ME: {id: 7}, CAN_SHARE: true, stopped: 0, started: 0,
 };
-const code = [grab('trackerAktiv'), grab('noteTrackerAgo'), grab('noteTrackerLocs'), grab('fmtUhr'), grab('trackerMinAgo'), grab('trackerBisUhr'), grab('trackerStatusHtml'),
+const code = [grab('trackerAktiv'), grab('noteTrackerAgo'), grab('noteTrackerLocs'), grab('fmtUhr'), grab('trackerMinAgo'), grab('trackerBisUhr'), grab('trackerStatusHtml'), grab('trackerStopFrage'),
               grab('refreshTrackerUi'), grab('toggleShare'), grab('updateShareBtn')].join('\n');
 const body = `
   let {TRACKER_ACTIVE_MS, trackerSeen, trackerModus, sharing, ME, CAN_SHARE} = ctx;
@@ -190,7 +190,7 @@ out.ohneTracker = {text: btn.textContent, started: ctx.started, sharing: api.sta
 // 2) Tracker setzt ein, während die Browser-Fahrt läuft → Browser stoppt, Knopf wechselt
 api.noteTrackerLocs([{user_id: 7, tracker_ago: 12}]);
 out.trackerKommt = {text: btn.textContent, stopped: ctx.stopped, sharing: api.state().sharing,
-                    modus: api.state().trackerModus, info: btn.cls.has('btn-info'), status: log[log.length-1][1].slice(0, 22)};
+                    modus: api.state().trackerModus, info: btn.cls.has('btn-danger')   /* Build ct: rot statt btn-info */, status: log[log.length-1][1].slice(0, 22)};
 // 3) Knopf drücken tut nichts außer Hinweis
 const s0 = ctx.started; api.toggleShare();
 out.knopfImTrackerModus = {started: ctx.started - s0, sharing: api.state().sharing, hinweis: log[log.length-1][1].includes('Traccar')};
@@ -245,7 +245,7 @@ class ClientVorfahrtTest(unittest.TestCase):
         d = self._run(HARNESS)
         self.assertEqual(d['ohneTracker'], {'text': '⏹ Fahrt beenden', 'started': 1, 'sharing': True})
         t = d['trackerKommt']
-        self.assertTrue(t['text'].startswith('📡 Tracker-App'), t['text'])   # Build cl: „· vor X min"
+        self.assertIn('📡 Tracker', t['text'])   # Build cl/ct: „⏹ Fahrt beenden · 📡 Tracker vor X min"
         self.assertEqual(t['stopped'], 1, 'laufende Browser-Fahrt muss stoppen')
         self.assertFalse(t['sharing'])
         self.assertTrue(t['modus'] and t['info'])
@@ -256,7 +256,7 @@ class ClientVorfahrtTest(unittest.TestCase):
 
     def test_zurueck_wenn_tracker_still(self):
         d = self._run(HARNESS_STILL)
-        self.assertEqual(d['a'], {'text': '📡 Tracker-App · vor 14 min', 'modus': True})
+        self.assertEqual(d['a'], {'text': '⏹ Fahrt beenden · 📡 Tracker vor 14 min', 'modus': True})
         self.assertEqual(d['b']['text'], '▶ Fahrt starten')
         self.assertFalse(d['b']['modus'])
         self.assertEqual(d['b']['warn'], 'warning')
