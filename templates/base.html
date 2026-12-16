@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"{% if current_user.is_authenticated and current_user.large_text %} class="big-text"{% endif %}>
+<html lang="de" class="{% if current_user.is_authenticated and current_user.large_text %}big-text {% endif %}{% if ui_einfach %}ui-einfach{% endif %}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -117,6 +117,28 @@
             <i class="bi bi-calendar3 me-1"></i><span class="nav-label">Touren</span>
           </a>
         </li>
+        {% if ui_einfach %}
+        {# Build cu: Einfache Ansicht – nur Start, Touren, Mitglieder; alles andere über Konto-Menü „Alle Funktionen“ #}
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'mitglieder' %}active{% endif %}" href="{{ url_for('mitglieder') }}">
+            <i class="bi bi-people me-1"></i><span class="nav-label">Mitglieder</span>
+          </a>
+        </li>
+        {% if current_user.is_organizer %}
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'tour_create' %}active{% endif %}" href="{{ url_for('tour_create') }}">
+            <i class="bi bi-plus-circle me-1"></i><span class="nav-label">Neue Tour</span>
+          </a>
+        </li>
+        {% endif %}
+        {% if current_user.is_admin %}
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint and 'admin' in request.endpoint %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">
+            <i class="bi bi-gear me-1"></i><span class="nav-label">Admin</span>
+          </a>
+        </li>
+        {% endif %}
+        {% else %}
         <li class="nav-item">
           <a class="nav-link {% if request.endpoint == 'archiv' %}active{% endif %}"
              href="{{ url_for('archiv') }}">
@@ -214,6 +236,7 @@
           </ul>
         </li>
         {% endif %}
+        {% endif %}{# /ui_einfach #}
 
         <!-- ── Mobile-only: Account-Sammeldropdown (bündelt, was Desktop im
              User-Dropdown rechts zeigt – ein Eintrag statt sechs einzelner) ── -->
@@ -246,6 +269,10 @@
               <button type="submit" class="dropdown-item">
                 <i class="bi bi-{{ 'zoom-out' if current_user.large_text else 'zoom-in' }} me-2"></i>
                 {{ 'Normale Schrift' if current_user.large_text else 'Große Schrift' }}</button></form></li>
+            <li><form method="post" action="{{ url_for('profil_ui_mode') }}" class="m-0">
+              <button type="submit" class="dropdown-item" title="{{ 'Alle Menüpunkte und Werkzeuge einblenden' if ui_einfach else 'Nur das Wichtigste zeigen' }}">
+                <i class="bi bi-{{ 'sliders' if ui_einfach else 'layout-text-sidebar-reverse' }} me-2"></i>
+                {{ 'Alle Funktionen' if ui_einfach else 'Einfache Ansicht' }}</button></form></li>
             <li><a class="dropdown-item" href="{{ url_for('hilfe') }}">
               <i class="bi bi-question-circle me-2"></i>Hilfe & Info</a></li>
             {% if telegram_link %}
@@ -325,6 +352,10 @@
             <button type="submit" class="dropdown-item">
               <i class="bi bi-{{ 'zoom-out' if current_user.large_text else 'zoom-in' }} me-2"></i>
               {{ 'Normale Schrift' if current_user.large_text else 'Große Schrift' }}</button></form></li>
+          <li><form method="post" action="{{ url_for('profil_ui_mode') }}" class="m-0">
+            <button type="submit" class="dropdown-item" title="{{ 'Alle Menüpunkte und Werkzeuge einblenden' if ui_einfach else 'Nur das Wichtigste zeigen' }}">
+              <i class="bi bi-{{ 'sliders' if ui_einfach else 'layout-text-sidebar-reverse' }} me-2"></i>
+              {{ 'Alle Funktionen' if ui_einfach else 'Einfache Ansicht' }}</button></form></li>
           <li><hr class="dropdown-divider"></li>
           <li><a class="dropdown-item" href="{{ url_for('hilfe') }}">
             <i class="bi bi-question-circle me-2"></i>Hilfe & Info</a></li>
@@ -750,18 +781,27 @@ updateDarkUI();
      class="bottom-nav-item bottom-nav-create" title="Neue Tour erstellen">
     <i class="bi bi-plus-lg"></i>
   </a>
-  {% else %}
+  {% elif not ui_einfach %}
   <a href="{{ url_for('global_map') }}"
      class="bottom-nav-item {% if request.endpoint == 'global_map' %}active{% endif %}">
     <i class="bi bi-map-fill"></i>
     <span>Karte</span>
   </a>
   {% endif %}
+  {% if ui_einfach %}
+  {# Build cu: einfache Ansicht – Mitglieder statt Archiv in der unteren Leiste #}
+  <a href="{{ url_for('mitglieder') }}"
+     class="bottom-nav-item {% if request.endpoint == 'mitglieder' %}active{% endif %}">
+    <i class="bi bi-people"></i>
+    <span>Mitglieder</span>
+  </a>
+  {% else %}
   <a href="{{ url_for('archiv') }}"
      class="bottom-nav-item {% if request.endpoint == 'archiv' %}active{% endif %}">
     <i class="bi bi-archive-fill"></i>
     <span>Archiv</span>
   </a>
+  {% endif %}
   <a href="{{ url_for('my_profil') }}"
      class="bottom-nav-item {% if request.endpoint in ['profil','my_profil'] %}active{% endif %}">
     <i class="bi bi-person-fill"></i>

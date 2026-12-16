@@ -240,11 +240,11 @@ class TourenTest(AppTestCase):
     def test_large_text_toggle(self):
         self.login_member()
         html = self.get_html('/touren')
-        self.assertIn('<html lang="de">', html)
+        self.assertIn('<html lang="de" class="ui-einfach">', html)  # Build cu
         r = self.client.post('/profil/grossschrift', headers={'Referer': 'http://localhost/archiv'})
         self.assertTrue(r.headers['Location'].endswith('/archiv'))
         html = self.get_html('/touren')
-        self.assertIn('<html lang="de" class="big-text">', html)
+        self.assertIn('<html lang="de" class="big-text ui-einfach">', html)
         self.assertIn('Normale Schrift', html)
         self.client.post('/profil/grossschrift')
         db.session.expire_all()

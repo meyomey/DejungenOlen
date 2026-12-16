@@ -46,6 +46,21 @@
           <span class="badge bg-warning text-dark">Organisator</span>
           {% endif %}
         </div>
+        {% if current_user.is_organizer %}
+        {# Build cu: Organisator stellt die Ansicht für ein Mitglied ein #}
+        <form method="post" action="{{ url_for('mitglied_ui_mode', user_id=m.user.id) }}" class="d-flex align-items-center gap-1 mb-2 small">
+          <span class="text-muted">Ansicht:</span>
+          {% if m.user.ui_einfach %}
+          <span class="badge bg-success">einfach</span>
+          <input type="hidden" name="mode" value="komplett">
+          <button class="btn btn-link btn-sm p-0 text-decoration-none">→ alle Funktionen</button>
+          {% else %}
+          <span class="badge bg-secondary">alle Funktionen</span>
+          <input type="hidden" name="mode" value="einfach">
+          <button class="btn btn-link btn-sm p-0 text-decoration-none">→ einfach</button>
+          {% endif %}
+        </form>
+        {% endif %}
 
         <!-- Bio -->
         {% if m.user.bio %}

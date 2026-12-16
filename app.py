@@ -90,7 +90,7 @@ app.config.from_object(Config)
 
 # ─── Versionskennung (bei jeder Auslieferung hochzählen) ─────────────────────
 APP_VERSION = '1.5.0'
-APP_BUILD   = '2026-11-13 ct'   # Datum + Buchstabe pro Auslieferung am selben Tag
+APP_BUILD   = '2026-11-13 cu'   # Datum + Buchstabe pro Auslieferung am selben Tag
 
 
 @app.after_request
@@ -152,6 +152,19 @@ def _csrf_herkunft():
 @app.context_processor
 def inject_app_version():
     return {'app_version': APP_VERSION, 'app_build': APP_BUILD}
+
+
+# Build cu: Einfache Oberfläche. Der Nutzer: „Für einige User ist die Oberfläche und Bedienung zu
+# kompliziert. … eine Experten Oberfläche und … eine Basic Oberfläche.“ – EIN Code, zwei Ansichten:
+# `ui_einfach` blendet in den Templates aus (Menü, Startseite, später Live-Karte/Tourseite/Profil).
+# Standard für alle = einfach; Experten schalten im Konto-Menü auf „Alle Funktionen“.
+UI_MODES = ('einfach', 'komplett')
+
+
+@app.context_processor
+def inject_ui_mode():
+    einfach = bool(current_user.is_authenticated and getattr(current_user, 'ui_einfach', True))
+    return {'ui_einfach': einfach}
 app.config.setdefault('SESSION_COOKIE_HTTPONLY', True)
 
 # .m4a wird von manchen Servern/Systemen falsch oder gar nicht als Audio erkannt,
@@ -1097,8 +1110,13 @@ def index():
 
     from flask import g as _g_idx
     _grp_idx = getattr(_g_idx, 'group', None)
+    my_rsvps = {}                                                    # Build cu: einfache Startseite
+    if upcoming:
+        my_rsvps = {r.tour_id: r for r in TourParticipant.query.filter(
+            TourParticipant.user_id == current_user.id,
+            TourParticipant.tour_id.in_([t.id for t in upcoming])).all()}
     return render_template('index.html', upcoming=upcoming, recent=recent,
-                           today=today,
+                           today=today, my_rsvps=my_rsvps,
                            geplante_touren=geplante,
                            cover_photos=cover_photos,
                            birthdays=upcoming_birthdays(),
@@ -9473,6 +9491,42 @@ def tour_set_einkehr(tour_id):
     return redirect(url_for('tour_detail', tour_id=tour.id))
 
 
+@app.route('/profil/ansicht', methods=['POST'])
+@login_required
+def profil_ui_mode():
+    """Build cu: Oberfläche umschalten (einfach ↔ komplett) – aus dem Konto-Menü oder dem Profil.
+    Ohne `mode` wird gewechselt."""
+    mode = request.form.get('mode') or ('komplett' if current_user.ui_einfach else 'einfach')
+    if mode not in UI_MODES:
+        abort(400)
+    current_user.ui_mode = mode
+    db.session.commit()
+    flash('Einfache Ansicht eingeschaltet – weniger Menüpunkte, das Wichtigste zuerst. Zurück über das Konto-Menü.'
+          if mode == 'einfach' else 'Alle Funktionen eingeschaltet.', 'info')
+    from urllib.parse import urlsplit
+    ref = urlsplit(request.referrer or '')
+    if ref.netloc == request.host and ref.path and not ref.path.startswith('/profil/ansicht'):
+        return redirect(ref.path + (f'?{ref.query}' if ref.query else ''))
+    return redirect(url_for('index'))
+
+
+@app.route('/mitglieder/<int:user_id>/ansicht', methods=['POST'])
+@login_required
+def mitglied_ui_mode(user_id):
+    """Build cu: Organisator setzt die Ansicht für ein Mitglied der eigenen Gruppe (für die, die den
+    Schalter selbst nicht finden)."""
+    if not current_user.is_organizer:
+        abort(403)
+    u = _gq(User).filter_by(id=user_id).first_or_404()
+    mode = request.form.get('mode', '')
+    if mode not in UI_MODES:
+        abort(400)
+    u.ui_mode = mode
+    db.session.commit()
+    flash(f'{u.display_name}: ' + ('einfache Ansicht' if mode == 'einfach' else 'alle Funktionen') + ' eingestellt.', 'success')
+    return redirect(url_for('mitglieder'))
+
+
 @app.route('/profil/grossschrift', methods=['POST'])
 @login_required
 def profil_large_text():
@@ -11883,6 +11937,7 @@ def migrate_db():
     add_column('tours', 'gpx_preview',    'TEXT')          # Build w: Mini-Streckenvorschau (NULL = noch nicht berechnet)
     add_column('users', 'calendar_token', 'VARCHAR(40)')   # Build w: Kalender-Abo
     add_column('users', 'large_text', 'BOOLEAN DEFAULT 0') # Build x: Großschrift-Modus
+    add_column('users', 'ui_mode', 'VARCHAR(10)')          # Build cu: einfache/komplette Oberfläche (NULL = einfach)
     add_column('tours', 'gastro_spot_id', 'INTEGER')
     add_column('tours', 'einkehr2_spot_id', 'INTEGER')     # Build bh: weiterer Einkehr-Stopp 2 (Gastro)
     add_column('tours', 'einkehr2_text',   'VARCHAR(200)') # Build bh: Stopp 2 Freitext

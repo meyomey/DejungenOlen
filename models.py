@@ -53,6 +53,7 @@ class User(UserMixin, db.Model):
     tracker_tour_id = db.Column(db.Integer, nullable=True)      # Build cp: Rückfall-Tour für Traccar (Organisator öffnete Live-Karte)
     tracker_tour_at = db.Column(db.DateTime, nullable=True)     # Build cp: wann – gilt TRACKER_TOUR_PIN_H Stunden
     large_text     = db.Column(db.Boolean, default=False)                  # Build x: Großschrift-Modus
+    ui_mode        = db.Column(db.String(10), nullable=True)               # Build cu: 'einfach' (Standard) | 'komplett'
     phone           = db.Column(db.String(40), nullable=True)   # Build ab: Telefon (nur für Tourleitung sichtbar)
     emergency_name  = db.Column(db.String(80), nullable=True)   # Build ab: Notfallkontakt Name
     emergency_phone = db.Column(db.String(40), nullable=True)   # Build ab: Notfallkontakt Telefon
@@ -80,6 +81,11 @@ class User(UserMixin, db.Model):
     @property
     def is_organizer(self):
         return self.role in ('admin', 'organizer')
+
+    @property
+    def ui_einfach(self):
+        """Build cu: Einfache Oberfläche (Standard für alle; Experten schalten auf 'komplett')."""
+        return (self.ui_mode or 'einfach') != 'komplett'
 
     def get_id(self):
         return str(self.id)

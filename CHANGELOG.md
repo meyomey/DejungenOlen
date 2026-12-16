@@ -13,6 +13,22 @@
 > Falls nach der ersten bv-Fahrt gewünscht: Anker beim Anfahren 25 → 10 m, und Stand-Punkte nur
 > bei ≥ 5 m echter Bewegung. Beides klein und voneinander unabhängig.
 
+## 1.6.0 – 2026-11-13 (Build cu) – Einfache Oberfläche, Schritt 1 (Schalter, Menü, Startseite)
+
+- **Warum:** „Für einige User ist die Oberfläche und Bedienung zu kompliziert" – eine einfache und eine Experten-Ansicht.
+  Entscheidung: **Standard für Neue und Bestand = einfach**, Experten schalten selbst um, **Organisatoren dürfen den Modus
+  für andere Mitglieder setzen**. Ein Code: `ui_einfach` blendet aus, Rechte bleiben unverändert.
+- `users.ui_mode` (NULL/`einfach`/`komplett`, Migration automatisch), `User.ui_einfach`, Context `ui_einfach`,
+  `<html class="ui-einfach">`.
+- `POST /profil/ansicht` (ohne `mode` = umschalten, Referer-Redirect), `POST /mitglieder/<id>/ansicht` (Organisator, Formular
+  in der Mitgliederliste).
+- Menü einfach: **Start · Touren · Mitglieder** (+ Neue Tour / Admin je Rolle); untere Leiste Mobil: Start · Touren · Mitglieder · Profil.
+  Umschalter „Alle Funktionen / Einfache Ansicht" im Konto-Menü neben „Große Schrift".
+- Startseite einfach: nächste Tour groß (Datum, Treffpunkt, Heute/Morgen/in X Tagen), **„✅ Ich fahre mit"** / „Du bist dabei · Doch nicht",
+  am Tourtag ±1 **„🚴 Fahren"** (→ Live-Karte mit `share=1`), kurze Listen „Danach" und „Letzte Fahrten". Komplett-Ansicht = altes Dashboard.
+- Tests `tests/test_build_cu.py` (6); test_live/test_touren an Standard „einfach" angepasst. Suite **774 grün**.
+- Offen: Schritt 2 Live-Karte einfach, 3 Tourseite einfach, 4 Profil einfach.
+
 ## 1.5.0 – 2026-11-13 (Build ct) – Fahrt beenden, während der Tracker läuft
 - **Frage:** „wie beende ich eine Fahrt, wenn ich zuhause wieder angekommen bin. Geht irgendwie nicht
   so einfach wenn der Tracker noch läuft, oder?" – Stimmte: Knopf blau/tot, Beenden nur über Traccar

@@ -29,6 +29,75 @@
 {% endfor %}
 {% endif %}
 
+{% if ui_einfach %}
+{# Build cu: Einfache Startseite – nächste Tour groß, ein Knopf „Ich fahre mit“, Fahren-Knopf am Tourtag, sonst wenig. #}
+<div class="card border-0 shadow-sm mb-3 ui-einfach-start">
+  <div class="card-body">
+    <h4 class="fw-bold mb-3" style="color:var(--djo-navy)">Moin, {{ current_user.display_name }}! 🚴</h4>
+    {% if upcoming %}
+      {% set next_tour = upcoming[0] %}
+      {% set days_until = (next_tour.tour_date - today).days %}
+      {% set my = my_rsvps.get(next_tour.id) if my_rsvps else none %}
+      <div class="text-muted small text-uppercase fw-semibold">Nächste Tour</div>
+      <a href="{{ url_for('tour_detail', tour_id=next_tour.id) }}" class="text-decoration-none">
+        <div class="fs-4 fw-bold" style="color:var(--djo-navy)">{{ next_tour.title }}</div>
+      </a>
+      <div class="fs-5 mt-1">
+        {% if days_until == 0 %}<span class="badge bg-success">Heute</span>{% elif days_until == 1 %}<span class="badge bg-warning text-dark">Morgen</span>{% else %}<span class="badge bg-light text-dark border">in {{ days_until }} Tagen</span>{% endif %}
+        📅 {{ next_tour.tour_date | de_date }}{% if next_tour.start_time %} · {{ next_tour.start_time }} Uhr{% endif %}
+      </div>
+      {% if next_tour.meeting_desc %}<div class="mt-1">📍 Treffpunkt: {{ next_tour.meeting_desc }}</div>{% endif %}
+      <div class="mt-1 text-muted"><i class="bi bi-people me-1"></i>{{ next_tour.attending_count }} dabei</div>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        {% if -1 <= days_until <= 1 %}
+        <a href="{{ url_for('tour_live', tour_id=next_tour.id) }}?share=1" class="btn btn-lg btn-success flex-grow-1">🚴 Fahren</a>
+        {% endif %}
+        {% if my and my.status == 'attending' %}
+        <span class="btn btn-lg btn-outline-success flex-grow-1 disabled">✅ Du bist dabei</span>
+        <form method="post" action="{{ url_for('tour_rsvp', tour_id=next_tour.id) }}" class="m-0">
+          <input type="hidden" name="status" value="declined">
+          <button class="btn btn-lg btn-outline-secondary">Doch nicht</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('tour_rsvp', tour_id=next_tour.id) }}" class="m-0 flex-grow-1">
+          <input type="hidden" name="status" value="attending">
+          <button class="btn btn-lg btn-djo w-100">✅ Ich fahre mit</button>
+        </form>
+        {% endif %}
+        <a href="{{ url_for('tour_detail', tour_id=next_tour.id) }}" class="btn btn-lg btn-outline-secondary">Details</a>
+      </div>
+    {% else %}
+      <div class="text-muted">Zurzeit ist keine Tour geplant.</div>
+    {% endif %}
+  </div>
+</div>
+{% if upcoming|length > 1 %}
+<div class="card mb-3">
+  <div class="card-header card-header-djo"><i class="bi bi-calendar3 me-2"></i>Danach</div>
+  <div class="list-group list-group-flush">
+    {% for t in upcoming[1:4] %}
+    <a href="{{ url_for('tour_detail', tour_id=t.id) }}" class="list-group-item list-group-item-action">
+      <div class="fw-semibold">{{ t.title }}</div>
+      <div class="small text-muted">📅 {{ t.tour_date | de_date }}{% if t.start_time %} · {{ t.start_time }} Uhr{% endif %} · <i class="bi bi-people"></i> {{ t.attending_count }}</div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% if recent %}
+<div class="card mb-3">
+  <div class="card-header card-header-djo"><i class="bi bi-images me-2"></i>Letzte Fahrten</div>
+  <div class="list-group list-group-flush">
+    {% for t in recent[:3] %}
+    <a href="{{ url_for('tour_detail', tour_id=t.id) }}" class="list-group-item list-group-item-action">
+      <div class="fw-semibold">{{ t.title }}</div>
+      <div class="small text-muted">📅 {{ t.tour_date | de_date }}{% if t.gpx_km %} · {{ t.gpx_km }} km{% endif %}</div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% else %}
 <!-- ① Begrüßung ──────────────────────────────────────────────────────────── -->
 <div class="hero-banner-v2 mb-3">
   <div class="hero-banner-v2-inner">
@@ -346,6 +415,7 @@
   </div>
 </div>
 {% endif %}
+{% endif %}{# /ui_einfach #}
 
 {% endblock %}
 

@@ -187,7 +187,8 @@ class LiveTest(AppTestCase):
         self.assertIn('markerClusterGroup', html)
         self.assertNotIn('tap:', html)
         # Menü und Hilfe
-        self.assertIn('Gruppen-Karte</a>', html)
+        self.client.post('/profil/ansicht', data={'mode': 'komplett'})  # Build cu: Karte nur im Komplett-Menü
+        self.assertIn('Gruppen-Karte</a>', self.get_html('/karte'))
         self.assertNotIn('Live-Karte</a></li>', html)
         self.assertIn('Gruppen-Karte', self.get_html('/hilfe'))
 
