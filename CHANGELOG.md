@@ -13,6 +13,16 @@
 > Falls nach der ersten bv-Fahrt gewünscht: Anker beim Anfahren 25 → 10 m, und Stand-Punkte nur
 > bei ≥ 5 m echter Bewegung. Beides klein und voneinander unabhängig.
 
+## 1.6.3 – 2026-11-13 (Build cx) – Einfache Oberfläche, Schritt 4 (Profil) – Serie abgeschlossen
+
+- Profil einfach – **ausgeblendet:** Kalender-Abo, Tracker-App. **Bleibt:** Profilbild, Name/Spitzname/Über mich, Notfallkontakt,
+  Fahrrad/E-Bike, Große Schrift, Passwort, Benachrichtigungen (Push je Gerät).
+- Neu im Profil-Formular: Häkchen **„🧰 Alle Funktionen anzeigen"** (speichert `ui_mode` komplett/einfach) – zusätzlich zum
+  Umschalter im Konto-Menü, damit Einsteiger den Weg finden.
+- Tests `tests/test_build_cx.py` (3). Suite **785 grün**.
+- Damit sind alle vier Schritte der einfachen Oberfläche (cu Menü/Start, cv Live-Karte, cw Tourseite, cx Profil) ausgeliefert.
+  Weitere Elemente lassen sich jederzeit mit `class="ue-weg"` ausblenden.
+
 ## 1.6.2 – 2026-11-13 (Build cw) – Einfache Oberfläche, Schritt 3 (Tourseite)
 
 - Allgemeiner Mechanismus in `base.html`: `html.ui-einfach .ue-weg` und `[data-ue="weg"]` → `display:none`. Damit lässt sich

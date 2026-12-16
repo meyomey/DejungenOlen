@@ -143,11 +143,18 @@
             <label class="form-check-label" for="large_text">🔍 Große Schrift
               <span class="text-muted small">(größere Schrift und Knöpfe auf allen Seiten – auch im Konto-Menü umschaltbar)</span></label>
           </div>
+          {# Build cx: Ansicht auch hier umschaltbar – damit Einsteiger den Weg zu „Alle Funktionen“ finden #}
+          <div class="form-check mt-2">
+            <input class="form-check-input" type="checkbox" name="ui_komplett"
+                   id="ui_komplett" {% if not ui_einfach %}checked{% endif %}>
+            <label class="form-check-label" for="ui_komplett">🧰 Alle Funktionen anzeigen
+              <span class="text-muted small">(aus = einfache Ansicht: weniger Knöpfe und Menüs – die Rechte bleiben gleich)</span></label>
+          </div>
         </div>
       </div>
 
       {# Build w: Kalender-Abo (webcal). Liegt im Profil-Formular, daher „Link erneuern“ per formaction #}
-      <div class="card mb-3" id="kalender">
+      <div class="card mb-3 ue-weg" id="kalender">
         <div class="card-header card-header-djo">
           <i class="bi bi-calendar-plus me-1"></i>Kalender-Abo
         </div>
@@ -186,7 +193,7 @@
       </div>
 
       {# Build cg: Hintergrund-Tracking über die Traccar-Client-App #}
-      <div class="card mb-3" id="tracker">
+      <div class="card mb-3 ue-weg" id="tracker">
         <div class="card-header card-header-djo">
           <i class="bi bi-broadcast me-1"></i>Tracker-App (Hintergrund-Tracking)
         </div>

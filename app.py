@@ -90,7 +90,7 @@ app.config.from_object(Config)
 
 # ─── Versionskennung (bei jeder Auslieferung hochzählen) ─────────────────────
 APP_VERSION = '1.5.0'
-APP_BUILD   = '2026-11-13 cw'   # Datum + Buchstabe pro Auslieferung am selben Tag
+APP_BUILD   = '2026-11-13 cx'   # Datum + Buchstabe pro Auslieferung am selben Tag
 
 
 @app.after_request
@@ -10918,6 +10918,7 @@ def profil_edit():
         current_user.bicycle_type = request.form.get('bicycle_type', current_user.bicycle_type)
         current_user.is_ebike    = bool(request.form.get('is_ebike'))
         current_user.large_text  = bool(request.form.get('large_text'))   # Build x
+        current_user.ui_mode     = 'komplett' if request.form.get('ui_komplett') else 'einfach'   # Build cx
         current_user.bio         = request.form.get('bio','').strip() or None
         current_user.phone           = request.form.get('phone', '').strip()[:40] or None            # Build ab
         current_user.emergency_name  = request.form.get('emergency_name', '').strip()[:80] or None
